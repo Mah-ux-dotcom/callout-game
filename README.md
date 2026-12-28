@@ -1,15 +1,65 @@
 # Callout
 
-Callout is a 2-player communication game for an event booth.
+**A two-player booth game about esports comms.** The Caller holds a phone that shows the radar but has no controls. The Striker has the controls on the big screen but can't see the enemy. Words are the only link between them.
 
-- **The Caller** holds a phone, scans a QR code and sees the radar.
-- **The Striker** stands at the big screen and can only act on what the Caller says.
-- **A match** is 5 rounds in 90 seconds. A good callout wins a round.
+It is an entry to the Cloud9 x JetBrains "Sky's the Limit" hackathon, Category 3: Event Mini Game.
 
-It is an entry to the Cloud9 x JetBrains "Sky's the Limit" hackathon (Event Mini Game), 2027.
+## Why it fits a booth
 
-> Work in progress. Built in WebStorm with Junie.
+- **Quick to start:** it takes 10 seconds. The Caller scans a QR code on the big screen, with no app and no account.
+- **Short rounds:** a match lasts 90 seconds, so the queue keeps moving. Kiosk mode goes back to the lobby on its own after each match.
+- **Fun to watch:** the crowd hears the shouting and sees the hits land.
+- **About real teamwork:** it rewards what makes pro teams win, which is short, clear callouts under pressure.
+
+## How a match plays
+
+| Phase | Map | Twist |
+| --- | --- | --- |
+| 1. Warm-up | 3×3 zones | Learn the callouts: Sky, Nest, Tower, Long, Mid… |
+| 2. Rotate | 3×3 | Targets disappear faster |
+| 3. Expand | 4×3 | New zone names, ×1.5 points |
+| 4. Friendly fire | 4×3 | The Caller sees a teammate, and hitting it costs 150 |
+| 5. Overtime | 4×4 | Sixteen zones, ×2 points |
+
+- **Scoring:**
+  - Faster calls score more.
+  - A streak builds a combo, up to ×8.
+  - A wrong zone costs 25 and breaks the combo.
+- **After the match:** the duo gets a rank (Radio Silent → Comms Online → In Sync → Shotcaller → Clutch Duo), a result card they can save as a PNG, and a place on today's leaderboard.
+- **Solo practice:** a synthetic voice is the Caller, and you strike by ear. There is an optional text cue for noisy halls or players who can't hear the voice.
+
+## Fair by design
+
+The match runs on the server. The big screen never receives the enemy's position, only the Caller's phone does. Tests check this on every frame (`test/engine.test.mjs`, `test/server.test.mjs`).
+
+## Run it
+
+You need Node 20 or newer. There are no dependencies to install.
+
+```bash
+npm start            # http://localhost:8787
+npm test             # engine + server tests
+```
+
+- **Big screen:** open `/screen.html`, or `/screen.html?kiosk` for a booth.
+- **Caller:** scan the QR code, or open `/caller.html` and type the code.
+- **Solo:** open `/solo.html`.
+
+**Deploy:** any Node host works. `render.yaml` sets it up on Render as a web service with a health check at `/healthz`.
+
+## Layout
+
+```
+public/js/engine.js   match rules (pure, shared by server and solo mode)
+server/server.js      rooms, Server-Sent Events, the authoritative game loop
+public/               big screen, caller phone, solo practice, result card
+test/                 engine and server tests
+```
+
+## Credits
+
+- The QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, under the MIT licence (`public/js/vendor/qrcode.LICENSE`).
 
 ## Licence
 
-MIT.
+MIT. See [LICENSE](LICENSE).

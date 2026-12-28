@@ -1,0 +1,12 @@
+{
+  "name": "callout-game",
+  "version": "0.1.0",
+  "description": "A two-player booth game about esports comms: the Caller sees the radar, the Striker has the controls.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

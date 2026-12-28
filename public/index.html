@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callout: the two-player comms game</title>
+  <meta name="description" content="A two-player booth game about esports comms. The Caller sees the radar on a phone; the Striker sees nothing and has to trust the call.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/callout.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hud" style="align-items:center">
+      <div class="logo"><span class="dot"></span>CALL<b>OUT</b></div>
+      <a href="#how" class="muted">How to play</a>
+    </header>
+    <section class="lobby" style="margin-top:20px">
+      <div>
+        <h1>Great teams win on comms.</h1>
+        <p style="font-size:20px" class="muted">Callout is a 90-second, two-player game for an event booth. One player sees everything and has no controls. The other has the controls and sees nothing. Words are the only link between them.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px">
+          <a class="btn gold" href="screen.html" style="text-decoration:none">Host a duo match on this screen</a>
+          <a class="btn ghost" href="solo.html" style="text-decoration:none">Solo practice</a>
+          <a class="btn ghost" href="caller.html" style="text-decoration:none">Join as Caller</a>
+        </div>
+        <p class="muted" style="margin-top:14px">Running a booth? Use <a href="screen.html?kiosk">kiosk mode</a>. It goes back to the lobby on its own after each match.</p>
+      </div>
+      <div class="panel" id="how">
+        <h2>How it works</h2>
+        <ol style="line-height:1.7; padding-left:20px">
+          <li>The big screen shows a QR code. The <b style="color:var(--gold)">Caller</b> scans it, and their phone becomes the radar.</li>
+          <li>An enemy appears in a named zone, like <i>Tower</i>, <i>Pit</i> or <i>Dock</i>. Only the Caller can see it.</li>
+          <li>The Caller shouts the zone. The <b style="color:var(--comms)">Striker</b> hits it on the big screen. Faster calls score more, and streaks build a combo.</li>
+          <li>Five phases in 90 seconds. The map grows, a teammate appears that you must not hit, and overtime pays double.</li>
+          <li>Get a rank and a result card, and climb today's leaderboard.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

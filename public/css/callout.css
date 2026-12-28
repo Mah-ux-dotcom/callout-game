@@ -1,0 +1,103 @@
+:root {
+  --arena: #0d1020;
+  --panel: #161a30;
+  --panel-2: #1e2340;
+  --line: #2c3358;
+  --text: #eef1ff;
+  --muted: #9aa3c7;
+  --comms: #3aa7ff;
+  --gold: #f5b83d;
+  --enemy: #ff4d5e;
+  --ok: #3ddc97;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--arena);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: radial-gradient(1200px 600px at 50% -10%, #1b2250 0%, var(--arena) 60%); min-height: 100vh; }
+a { color: var(--comms); }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+.btn { background: var(--comms); color: #06121f; font-weight: 800; padding: 14px 22px; font-size: 18px; }
+.btn.gold { background: var(--gold); color: #1d1300; }
+.btn.ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type="text"] { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.logo { font-weight: 900; letter-spacing: .02em; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.logo .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--enemy); box-shadow: 0 0 0 4px rgba(255,77,94,.25); }
+.logo b { color: var(--comms); }
+.muted { color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+h1 { font-size: clamp(34px, 6vw, 64px); line-height: 1.02; margin: 12px 0; letter-spacing: -0.02em; }
+h2 { margin: 0 0 10px; }
+
+/* Grid of zones */
+.grid { display: grid; gap: 10px; width: 100%; }
+.zone { position: relative; background: var(--panel-2); border: 2px solid var(--line); border-radius: 14px; color: var(--text); font-weight: 800; display: grid; place-items: center; aspect-ratio: 1.6; font-size: clamp(16px, 2.6vw, 34px); user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .06s, background .15s, border-color .15s; }
+button.zone:active { transform: scale(.97); }
+.zone.target { background: rgba(255,77,94,.22); border-color: var(--enemy); color: #fff; animation: pulse .7s infinite alternate; }
+.zone.friendly { background: rgba(58,167,255,.18); border-color: var(--comms); }
+.zone.friendly::after { content: "TEAMMATE"; position: absolute; bottom: 8%; font-size: 11px; letter-spacing: .12em; color: var(--comms); }
+.zone.flash-hit { background: rgba(61,220,151,.3); border-color: var(--ok); }
+.zone.flash-miss { background: rgba(255,77,94,.3); border-color: var(--enemy); }
+.zone.reveal { outline: 3px dashed var(--gold); outline-offset: -6px; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,77,94,.5); } to { box-shadow: 0 0 0 10px rgba(255,77,94,0); } }
+
+/* HUD */
+.hud { display: flex; gap: 16px; align-items: stretch; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; min-width: 120px; }
+.stat small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.stat strong { font-size: 30px; font-variant-numeric: tabular-nums; }
+.stat.time strong { color: var(--gold); }
+.phase { flex: 1; min-width: 220px; }
+.phase strong { font-size: 22px; }
+.toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); font-size: 40px; font-weight: 900; pointer-events: none; opacity: 0; transition: opacity .2s; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+.toast.show { opacity: 1; }
+
+/* Lobby */
+.lobby { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.qr { background: #fff; border-radius: 16px; padding: 14px; width: min(320px, 70vw); aspect-ratio: 1; display: grid; place-items: center; }
+.qr svg { width: 100%; height: 100%; }
+.code { font-size: 54px; font-weight: 900; letter-spacing: .2em; color: var(--gold); }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.role { background: var(--panel-2); border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+.role b { color: var(--gold); }
+.role.striker b { color: var(--comms); }
+.countdown { font-size: 160px; font-weight: 900; text-align: center; color: var(--gold); }
+
+/* Results */
+.results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.card { background: linear-gradient(135deg, #1c2350, #121633); border: 2px solid var(--gold); border-radius: 22px; padding: 28px; }
+.card .rank { font-size: 44px; font-weight: 900; color: var(--gold); margin: 6px 0; }
+.card .score { font-size: 72px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.kv div { background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px; }
+.kv small { display: block; color: var(--muted); font-size: 12px; }
+.kv strong { font-size: 22px; }
+ol.board { margin: 0; padding-left: 22px; }
+ol.board li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; }
+ol.board li.me { color: var(--gold); font-weight: 800; }
+
+/* Caller phone */
+.phone { max-width: 520px; margin: 0 auto; padding: 16px; }
+.callout-big { text-align: center; font-size: 64px; font-weight: 900; color: var(--enemy); min-height: 84px; letter-spacing: .02em; }
+.callout-big.idle { color: var(--muted); font-size: 22px; font-weight: 600; display: grid; place-items: center; }
+.lifebar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+.lifebar i { display: block; height: 100%; background: var(--enemy); width: 0; }
+.phone .zone { font-size: 18px; aspect-ratio: 1.25; }
+.hide { display: none !important; }
+
+@media (max-width: 860px) {
+  .lobby, .results { grid-template-columns: 1fr; }
+  .wrap { padding: 16px; }
+}
+
+/* Big screen and solo: the grid fills the space under the HUD, so nothing scrolls mid-match. */
+#play .grid { height: calc(100vh - 190px); min-height: 320px; grid-auto-rows: 1fr; }
+#play .zone { aspect-ratio: auto; }
+/* Phone: three compact stats on one row. */
+.phone .hud { flex-wrap: nowrap; gap: 8px; }
+.phone .stat { min-width: 0; flex: 1; padding: 8px 10px; }
+.phone .stat strong { font-size: 22px; }
+.phone .toast { top: 30%; }

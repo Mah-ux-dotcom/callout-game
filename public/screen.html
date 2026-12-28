@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callout · Big screen</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/callout.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hud" style="align-items:center">
+      <div class="logo"><span class="dot"></span>CALL<b>OUT</b></div>
+      <div class="muted" id="room-line">Starting…</div>
+    </header>
+
+    <section id="lobby" class="lobby hide">
+      <div>
+        <h1>Two players. One radar. Only words.</h1>
+        <div class="roles">
+          <div class="role"><b>Caller</b><br>Scan the code. Your phone shows the radar. Shout where the enemy is.</div>
+          <div class="role striker"><b>Striker</b><br>Stay at this screen. You can't see the enemy. Hit the zone your Caller shouts.</div>
+        </div>
+        <p class="muted">90 seconds, 5 phases. The map grows, a teammate appears, and overtime pays double.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+          <input id="team" type="text" maxlength="18" placeholder="Duo name" aria-label="Duo name">
+          <button id="start" class="btn gold" disabled>Waiting for Caller…</button>
+        </div>
+        <p class="muted" id="caller-line">Caller: scan the QR code with your phone, or open the link and type the code.</p>
+      </div>
+      <div style="display:grid; justify-items:center; gap:10px">
+        <div class="qr" id="qr" aria-label="QR code to join as Caller"></div>
+        <div class="code" id="code">····</div>
+        <div class="muted" id="join-url"></div>
+      </div>
+    </section>
+
+    <section id="countdown" class="hide"><div class="countdown" id="count">3</div></section>
+
+    <section id="play" class="hide">
+      <div class="hud">
+        <div class="stat time"><small>Time</small><strong id="time">90</strong></div>
+        <div class="stat phase"><small id="phase-num">Phase 1/5</small><strong id="phase-name">Warm-up</strong><div class="muted" id="phase-tip"></div></div>
+        <div class="stat"><small>Combo</small><strong id="combo">x0</strong></div>
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="over" class="hide">
+      <div class="results" id="results"></div>
+      <div style="display:flex; gap:10px; margin-top:20px; align-items:center; flex-wrap:wrap">
+        <button id="again" class="btn gold">Play again</button>
+        <button id="save-card" class="btn ghost">Save result card</button>
+        <span class="muted" id="kiosk-line"></span>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <script type="module" src="js/screen.js"></script>
+</body>
+</html>

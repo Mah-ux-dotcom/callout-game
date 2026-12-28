@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1020">
+  <title>Callout · Caller</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/callout.css">
+</head>
+<body>
+  <div class="phone">
+    <header class="hud" style="align-items:center; margin-bottom:8px">
+      <div class="logo"><span class="dot"></span>CALL<b>OUT</b></div>
+      <div class="muted" id="status">Caller</div>
+    </header>
+
+    <section id="join" class="panel hide">
+      <h2>Join as Caller</h2>
+      <p class="muted">Type the 4-letter code on the big screen.</p>
+      <form id="join-form" style="display:flex; gap:8px">
+        <input id="code" type="text" maxlength="4" autocapitalize="characters" placeholder="CODE" aria-label="Match code" style="flex:1; text-transform:uppercase; letter-spacing:.2em">
+        <button class="btn" type="submit">Join</button>
+      </form>
+      <p class="muted" id="join-error" role="alert"></p>
+    </section>
+
+    <section id="wait" class="panel hide">
+      <h2>You're the Caller</h2>
+      <p>Your phone shows the radar. The <b style="color:var(--enemy)">red zone</b> is the enemy: shout its name so the Striker hits it. From phase 4, a <b style="color:var(--comms)">blue teammate</b> appears. Warn the Striker not to hit it.</p>
+      <p class="muted" id="wait-line">Waiting for the Striker to press Start…</p>
+    </section>
+
+    <section id="radar" class="hide">
+      <div class="hud" style="margin-bottom:8px">
+        <div class="stat time"><small>Time</small><strong id="time">90</strong></div>
+        <div class="stat"><small id="phase-num">Phase 1</small><strong id="phase-name" style="font-size:20px">Warm-up</strong></div>
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+      </div>
+      <div class="callout-big idle" id="big" aria-live="assertive">Get ready…</div>
+      <div class="lifebar"><i id="life"></i></div>
+      <div id="grid" class="grid"></div>
+      <p class="muted" id="friendly-line"></p>
+    </section>
+
+    <section id="done" class="hide">
+      <div id="results"></div>
+      <p class="muted">The Striker can start another match from the big screen.</p>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/caller.js"></script>
+</body>
+</html>

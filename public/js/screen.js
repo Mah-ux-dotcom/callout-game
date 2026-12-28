@@ -1,0 +1,109 @@
+// @ts-check
+// The big screen: the Striker's view. It never receives the target's position.
+import qrcode from "./vendor/qrcode.mjs";
+import { $, drawGrid, feedback, resultCard } from "./ui.js";
+import { saveCard } from "./card.js";
+import { PHASES } from "./engine.js";
+
+const params = new URLSearchParams(location.search);
+const kiosk = params.has("kiosk");
+let room = (params.get("room") || "").toUpperCase();
+let state = /** @type {any} */ ({});
+let seen = {};
+let resultsShownAt = 0;
+let kioskSent = false;
+
+async function post(path, data) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+  return r.json().catch(() => ({}));
+}
+
+async function ensureRoom() {
+  if (room) return;
+  const r = await post("/api/rooms", {});
+  room = r.room;
+  const u = new URL(location.href);
+  u.searchParams.set("room", room);
+  history.replaceState(null, "", u);
+}
+
+function joinUrl() {
+  return new URL(`caller.html?room=${room}`, location.href).href;
+}
+
+function drawQr() {
+  const qr = qrcode(0, "M");
+  qr.addData(joinUrl());
+  qr.make();
+  $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $("#code").textContent = room;
+  $("#join-url").textContent = new URL("caller.html", location.href).href.replace(/^https?:\/\//, "");
+}
+
+function show(id) {
+  for (const s of ["lobby", "countdown", "play", "over"]) $(`#${s}`).classList.toggle("hide", s !== id);
+}
+
+function render() {
+  $("#room-line").textContent = `Match ${room} · Callers connected: ${state.callers ?? 0}`;
+  if (state.phase === "lobby") {
+    show("lobby");
+    const ready = state.callers > 0;
+    const btn = /** @type {HTMLButtonElement} */ ($("#start"));
+    btn.disabled = !ready;
+    btn.textContent = ready ? "Start match" : "Waiting for Caller…";
+    $("#caller-line").textContent = ready ? "Caller connected. Striker: press Start." : "Caller: scan the QR code with your phone, or open the link and type the code.";
+  } else if (state.phase === "countdown") {
+    show("countdown");
+    $("#count").textContent = String(state.countdown || "GO");
+  } else if (state.phase === "playing" && state.game) {
+    show("play");
+    const g = state.game;
+    $("#time").textContent = String(g.timeLeft);
+    $("#phase-num").textContent = `Phase ${g.phase.index + 1}/${PHASES.length}${g.phase.multiplier > 1 ? ` · x${g.phase.multiplier} points` : ""}`;
+    $("#phase-name").textContent = g.phase.name;
+    $("#phase-tip").textContent = g.phase.tip;
+    $("#combo").textContent = `x${g.combo}`;
+    $("#score").textContent = g.score.toLocaleString("en");
+    const grid = $("#grid");
+    drawGrid(grid, { zones: g.zones, cols: g.phase.cols }, { onTap: strike });
+    seen = feedback(grid, g.last, seen);
+  } else if (state.phase === "results" && state.results) {
+    show("over");
+    if (!resultsShownAt) {
+      resultsShownAt = Date.now();
+      resultCard($("#results"), state.results, state.team, state.leaderboard);
+    }
+    if (kiosk) {
+      const left = 30 - Math.floor((Date.now() - resultsShownAt) / 1000);
+      $("#kiosk-line").textContent = `Next duo in ${Math.max(0, left)} s`;
+      if (left <= 0 && !kioskSent) { kioskSent = true; post("/api/lobby", { room }); }
+    }
+  }
+  if (state.phase !== "results") { resultsShownAt = 0; kioskSent = false; }
+}
+
+function strike(zone) {
+  post("/api/strike", { room, zone });
+}
+
+function connect() {
+  const es = new EventSource(`/api/events?room=${room}&role=screen`);
+  es.onmessage = e => { state = JSON.parse(e.data); render(); };
+  es.onerror = () => { $("#room-line").textContent = `Match ${room} · reconnecting…`; };
+}
+
+// Keyboard: number keys 1-9 and letters for the grid, for a big screen with a keyboard.
+document.addEventListener("keydown", e => {
+  if (state.phase !== "playing" || !state.game || e.target instanceof HTMLInputElement) return;
+  const i = "1234567890qwerty".indexOf(e.key.toLowerCase());
+  if (i >= 0 && i < state.game.zones.length) strike(state.game.zones[i]);
+});
+
+$("#start").addEventListener("click", () => post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }));
+$("#again").addEventListener("click", () => post("/api/lobby", { room }));
+$("#save-card").addEventListener("click", () => state.results && saveCard(state.results, state.team));
+
+await ensureRoom();
+drawQr();
+connect();

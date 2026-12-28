@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callout · Solo practice</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/callout.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hud" style="align-items:center">
+      <a class="logo" href="./" style="text-decoration:none; color:inherit"><span class="dot"></span>CALL<b>OUT</b></a>
+      <div class="muted">Solo practice: the computer is your Caller</div>
+    </header>
+
+    <section id="intro" class="panel">
+      <h2>Listen, then strike</h2>
+      <p>The computer calls out a zone. You can't see the enemy, so listen and tap the zone it says. It's the same 90-second match as duo mode.</p>
+      <label class="muted" style="display:flex; gap:8px; align-items:center; margin:10px 0"><input type="checkbox" id="text-cue"> Show the call as text too (for noisy rooms, or if you can't hear it)</label>
+      <button id="go" class="btn gold">Start solo match</button>
+      <p class="muted" id="best"></p>
+    </section>
+
+    <section id="play" class="hide">
+      <div class="hud">
+        <div class="stat time"><small>Time</small><strong id="time">90</strong></div>
+        <div class="stat phase"><small id="phase-num">Phase 1/5</small><strong id="phase-name">Warm-up</strong><div class="muted" id="cue"></div></div>
+        <div class="stat"><small>Combo</small><strong id="combo">x0</strong></div>
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="over" class="hide">
+      <div class="results" id="results"></div>
+      <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap">
+        <button id="again" class="btn gold">Play again</button>
+        <button id="save-card" class="btn ghost">Save result card</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/solo.js"></script>
+</body>
+</html>
