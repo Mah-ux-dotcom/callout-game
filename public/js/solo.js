@@ -1,7 +1,7 @@
 // @ts-check
 // Solo practice: the same engine runs in the browser and a synthetic voice is the Caller.
 import { createMatch, PHASES } from "./engine.js";
-import { $, drawGrid, feedback, resultCard } from "./ui.js";
+import { $, drawGrid, feedback, resultCard, enableSound } from "./ui.js";
 import { saveCard } from "./card.js";
 
 let match = createMatch();
@@ -54,6 +54,7 @@ function frame() {
 }
 
 function start() {
+  enableSound();
   match = createMatch();
   seen = {};
   spoken = "";

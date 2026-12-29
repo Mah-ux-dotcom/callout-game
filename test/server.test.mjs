@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.CALLOUT_DATA = mkdtempSync(join(tmpdir(), "callout-"));
-const { server, cleanTeam, addToBoard } = await import("../server/server.js");
+const { server, cleanTeam, addToBoard, todaysBoard } = await import("../server/server.js");
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 after(() => server.close());
@@ -47,6 +47,8 @@ test("team names are cleaned and the leaderboard keeps the best 50", () => {
   for (let i = 0; i < 60; i++) b = addToBoard(b, { team: "t" + i, score: i });
   assert.equal(b.length, 50);
   assert.equal(b[0].score, 59);
+  const mixed = [{ team: "old", score: 900, at: "2027-01-11T23:00:00Z" }, { team: "new", score: 100, at: "2027-01-12T09:00:00Z" }];
+  assert.deepEqual(todaysBoard(mixed, Date.parse("2027-01-12T12:00:00Z")).map(e => e.team), ["new"]);
 });
 
 test("a duo match: the caller sees the target, the screen never does, and a strike scores", async () => {

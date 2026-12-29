@@ -45,7 +45,9 @@ npm test             # engine + server tests
 - **Caller:** scan the QR code, or open `/caller.html` and type the code.
 - **Solo:** open `/solo.html`.
 
-**Deploy:** any Node host works. `render.yaml` sets it up on Render as a web service with a health check at `/healthz`.
+**Deploy:** any Node host works. `render.yaml` sets it up on Render as a free web service with a health check at `/healthz`. The `keep-awake` workflow pings it only while judges may be playing. To turn it on, put the public URL in `.github/ping-url.txt`.
+
+**At the booth:** the Caller's phone screen stays on during a match. The big screen plays short synthesized sounds for hits and misses, with no audio files, and they switch on with the Start click. The lobby shows today's top duos to draw in the next pair.
 
 ## Layout
 

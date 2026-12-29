@@ -68,6 +68,7 @@ export function toast(text, color) {
 /** Feedback for the last event, shown once per event. */
 export function feedback(box, last, seen) {
   if (!last || last.at === seen.at) return seen;
+  blip(last.kind);
   if (last.kind === "hit") { flash(box, last.zone, "hit"); toast(`+${last.points}`, "var(--ok)"); }
   if (last.kind === "miss") { flash(box, last.zone, "miss"); reveal(box, last.target); toast("Miss", "var(--enemy)"); }
   if (last.kind === "friendly") { flash(box, last.zone, "miss"); toast("Friendly fire −150", "var(--comms)"); }
@@ -93,4 +94,26 @@ export function resultCard(box, r, team, board = []) {
     board.length ? el("div", { class: "panel" },
       el("h2", { text: "Today's top duos" }),
       el("ol", { class: "board" }, ...board.slice(0, 10).map(e => el("li", { class: e.team === team && e.score === r.score ? "me" : "" }, el("span", { text: e.team }), el("span", { text: e.score.toLocaleString("en") }))))) : el("div"));
+}
+
+// ---- sound: short synthesized blips (no audio files), switched on by a click ----
+let audio = null;
+export function enableSound() {
+  try { audio = audio || new AudioContext(); audio.resume?.(); } catch { audio = null; }
+}
+export function blip(kind) {
+  if (!audio) return;
+  const tones = { hit: [880, 1320, 0.09], miss: [220, 160, 0.16], friendly: [330, 200, 0.22], expired: [440, 300, 0.12], start: [660, 990, 0.18] };
+  const [f1, f2, len] = tones[kind] || tones.hit;
+  const t = audio.currentTime;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = kind === "hit" || kind === "start" ? "triangle" : "sawtooth";
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + len + 0.02);
 }

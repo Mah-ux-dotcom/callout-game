@@ -12,6 +12,16 @@ function show(id) {
   for (const s of ["join", "wait", "radar", "done"]) $(`#${s}`).classList.toggle("hide", s !== id);
 }
 
+// Keep the phone's screen on during a match: a dimmed radar loses the round.
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && "wakeLock" in navigator) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); }
+    if (!on && wake) { await wake.release(); wake = null; }
+  } catch { wake = null; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#radar") && !$("#radar").classList.contains("hide")) keepAwake(true); });
+
 function buzz() {
   try { navigator.vibrate?.(40); } catch { /* not supported */ }
 }
@@ -23,6 +33,7 @@ function render(state) {
     $("#wait-line").textContent = state.phase === "countdown" ? `Starting in ${state.countdown}…` : "Waiting for the Striker to press Start…";
   } else if (state.phase === "playing" && state.game) {
     show("radar");
+    keepAwake(true);
     const g = state.game;
     $("#time").textContent = String(g.timeLeft);
     $("#phase-num").textContent = `Phase ${g.phase.index + 1}/5`;
@@ -46,6 +57,7 @@ function render(state) {
     seen = feedback(grid, g.last, seen);
   } else if (state.phase === "results" && state.results) {
     show("done");
+    keepAwake(false);
     resultCard($("#results"), state.results, state.team, []);
   }
 }

@@ -50,8 +50,14 @@ function callerCount(room) {
   return n;
 }
 
+/** Today's best duos (UTC day), so each day at the booth starts with a fresh board. */
+export function todaysBoard(list, now) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  return list.filter(e => String(e.at).slice(0, 10) === day).slice(0, 10);
+}
+
 function snapshot(room, role, now) {
-  const base = { room: room.code, phase: room.phase, team: room.team, callers: callerCount(room), leaderboard: board.slice(0, 10) };
+  const base = { room: room.code, phase: room.phase, team: room.team, callers: callerCount(room), leaderboard: todaysBoard(board, now) };
   if (room.phase === "countdown") return { ...base, countdown: Math.max(0, Math.ceil((room.countdownAt - now) / 1000)) };
   if (room.phase === "playing" && room.match) return { ...base, game: room.match.view(role, now) };
   if (room.phase === "results") return { ...base, results: room.results };
@@ -84,7 +90,7 @@ function finish(room, now) {
   room.phase = "results";
   if (room.results) {
     board = addToBoard(board, { team: room.team, score: room.results.score, rank: room.results.rank, accuracy: room.results.accuracy, bestCombo: room.results.bestCombo, at: new Date(now).toISOString() });
-    room.results.place = board.findIndex(e => e.team === room.team && e.score === room.results.score) + 1;
+    room.results.place = todaysBoard(board, now).findIndex(e => e.team === room.team && e.score === room.results.score) + 1;
     saveBoard();
   }
 }
@@ -102,7 +108,9 @@ setInterval(() => {
       room.match.tick(now);
       if (room.match.state.status === "over") finish(room, now);
     }
-    if (room.clients.size) broadcast(room, now);
+    // Live phases update 20 times a second; the lobby and results once a second.
+    const live = room.phase === "countdown" || room.phase === "playing";
+    if (room.clients.size && (live || now - (room.lastSent || 0) >= 1000)) { broadcast(room, now); room.lastSent = now; }
     // Forget empty rooms after 30 minutes.
     if (!room.clients.size && now - room.touched > 30 * 60 * 1000) rooms.delete(room.code);
   }

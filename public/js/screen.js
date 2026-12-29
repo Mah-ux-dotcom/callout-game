@@ -1,7 +1,7 @@
 // @ts-check
 // The big screen: the Striker's view. It never receives the target's position.
 import qrcode from "./vendor/qrcode.mjs";
-import { $, drawGrid, feedback, resultCard } from "./ui.js";
+import { $, el, drawGrid, feedback, resultCard, enableSound, blip } from "./ui.js";
 import { saveCard } from "./card.js";
 import { PHASES } from "./engine.js";
 
@@ -52,6 +52,12 @@ function render() {
     const btn = /** @type {HTMLButtonElement} */ ($("#start"));
     btn.disabled = !ready;
     btn.textContent = ready ? "Start match" : "Waiting for Caller…";
+    const top = (state.leaderboard || []).slice(0, 5);
+    const key = top.map(e => e.team + e.score).join("|");
+    if ($("#lobby-board").dataset.key !== key) {
+      $("#lobby-board").dataset.key = key;
+      $("#lobby-board").replaceChildren(...(top.length ? [el("h2", { text: "Today's top duos" }), el("ol", { class: "board" }, ...top.map(e => el("li", {}, el("span", { text: e.team }), el("span", { text: e.score.toLocaleString("en") }))))] : []));
+    }
     $("#caller-line").textContent = ready ? "Caller connected. Striker: press Start." : "Caller: scan the QR code with your phone, or open the link and type the code.";
   } else if (state.phase === "countdown") {
     show("countdown");
@@ -100,7 +106,7 @@ document.addEventListener("keydown", e => {
   if (i >= 0 && i < state.game.zones.length) strike(state.game.zones[i]);
 });
 
-$("#start").addEventListener("click", () => post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }));
+$("#start").addEventListener("click", () => { enableSound(); blip("start"); post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }); });
 $("#again").addEventListener("click", () => post("/api/lobby", { room }));
 $("#save-card").addEventListener("click", () => state.results && saveCard(state.results, state.team));
 
