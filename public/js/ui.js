@@ -78,12 +78,17 @@ export function feedback(box, last, seen) {
 
 /** The result card and leaderboard. */
 export function resultCard(box, r, team, board = []) {
+  setTimeout(() => {
+    const n = document.getElementById("card-score");
+    if (n) countUp(n, r.score);
+    if (["Shotcaller", "Clutch Duo", "In Sync"].includes(r.rank)) confetti();
+  }, 0);
   const fmt = n => (n == null ? "—" : n.toLocaleString("en"));
   box.replaceChildren(
     el("div", { class: "card", id: "result-card" },
       el("div", { class: "muted", text: `CALLOUT · ${team}` }),
       el("div", { class: "rank", text: r.rank }),
-      el("div", { class: "score", text: fmt(r.score) }),
+      el("div", { class: "score", id: "card-score", text: "0" }),
       el("div", { class: "kv" },
         el("div", {}, el("small", { text: "Hits" }), el("strong", { text: fmt(r.hits) })),
         el("div", {}, el("small", { text: "Accuracy" }), el("strong", { text: `${r.accuracy}%` })),
@@ -117,3 +122,47 @@ export function blip(kind) {
   o.start(t);
   o.stop(t + len + 0.02);
 }
+
+/** Big centred banner when a phase starts. */
+export function phaseBanner(index, total, name, tip) {
+  let b = /** @type {HTMLElement | null} */ (document.querySelector(".banner"));
+  if (!b) { b = el("div", { class: "banner", "aria-live": "polite" }); document.body.append(b); }
+  b.replaceChildren(el("div", {}, el("small", { text: `PHASE ${index + 1} / ${total}` }), el("strong", { text: name }), el("span", { text: tip })));
+  b.classList.add("show");
+  clearTimeout(/** @type {any} */ (b).timer);
+  /** @type {any} */ (b).timer = setTimeout(() => b?.classList.remove("show"), 1400);
+}
+
+/** Animate a number from 0 to its value. */
+export function countUp(node, to, ms = 900) {
+  const start = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - start) / ms);
+    node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("en");
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** A short burst of confetti, for the higher ranks. */
+export function confetti(ms = 2200) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.id = "confetti";
+  c.width = innerWidth; c.height = innerHeight;
+  document.body.append(c);
+  const g = c.getContext("2d");
+  const colors = ["#3aa7ff", "#f5b83d", "#ff4d5e", "#3ddc97", "#eef1ff"];
+  const bits = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, s: 6 + Math.random() * 6, col: colors[Math.floor(Math.random() * colors.length)] }));
+  const t0 = performance.now();
+  const frame = t => {
+    if (!g) return;
+    g.clearRect(0, 0, c.width, c.height);
+    for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += 0.05; b.r += b.vr; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.col; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore(); }
+    if (t - t0 < ms) requestAnimationFrame(frame); else c.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
+/** Tick sound for the last seconds. */
+export function tick() { blip("expired"); }

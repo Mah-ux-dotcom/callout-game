@@ -101,3 +101,59 @@ ol.board li.me { color: var(--gold); font-weight: 800; }
 .phone .stat { min-width: 0; flex: 1; padding: 8px 10px; }
 .phone .stat strong { font-size: 22px; }
 .phone .toast { top: 30%; }
+
+/* ===================== Polish pass ===================== */
+/* Radar sweep behind the Caller's grid and the lobby QR */
+.radar-wrap { position: relative; border-radius: 18px; padding: 10px; overflow: hidden; background: radial-gradient(circle at 50% 50%, rgba(58,167,255,.10), transparent 70%); }
+.radar-wrap::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from 0deg, rgba(58,167,255,.0) 0deg, rgba(58,167,255,.22) 40deg, rgba(58,167,255,0) 60deg); animation: sweep 2.4s linear infinite; pointer-events: none; }
+.radar-wrap::after { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, rgba(58,167,255,.10) 47px 48px); pointer-events: none; }
+.radar-wrap > * { position: relative; z-index: 1; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+
+/* Zone feedback with more punch */
+.zone.flash-hit { animation: pop .26s ease-out; box-shadow: 0 0 0 4px rgba(61,220,151,.35), 0 0 30px rgba(61,220,151,.45); }
+.zone.flash-miss { animation: shake .26s ease-out; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Combo meter */
+.combo-bar { height: 6px; border-radius: 99px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
+.combo-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--comms), var(--gold)); transition: width .2s; }
+
+/* Last 10 seconds */
+.stat.time.hurry strong { color: var(--enemy); animation: throb .5s infinite alternate; }
+@keyframes throb { from { opacity: 1; } to { opacity: .55; } }
+
+/* Phase banner */
+.banner { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; opacity: 0; transition: opacity .2s; }
+.banner.show { opacity: 1; }
+.banner div { background: rgba(13,16,32,.88); border: 2px solid var(--gold); border-radius: 22px; padding: 22px 40px; text-align: center; transform: scale(.9); transition: transform .25s; }
+.banner.show div { transform: scale(1); }
+.banner small { display: block; color: var(--gold); letter-spacing: .2em; font-weight: 800; }
+.banner strong { display: block; font-size: clamp(36px, 7vw, 72px); font-weight: 900; }
+.banner span { color: var(--muted); }
+
+/* Countdown punch */
+.countdown { animation: count 1s ease-out infinite; }
+@keyframes count { 0% { transform: scale(1.4); opacity: .3; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.9); opacity: .9; } }
+
+/* Results: confetti canvas + count-up */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+.card { animation: rise .45s ease-out; }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Lobby attract: demo grid that lights up */
+.attract { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(320px, 70vw); }
+.attract span { aspect-ratio: 1.6; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); transition: all .25s; }
+.attract span.on { background: rgba(255,77,94,.25); border-color: var(--enemy); color: #fff; }
+.attract span.hit { background: rgba(61,220,151,.3); border-color: var(--ok); color: #fff; }
+.caption { font-size: 14px; color: var(--muted); min-height: 20px; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-wrap::before, .zone.target, .countdown, .stat.time.hurry strong { animation: none !important; }
+}
+/* Audit fixes */
+body.caller-page .toast { top: auto; bottom: 14%; font-size: 30px; }
+.phone .zone.target { background: var(--enemy); border-color: #fff; color: #fff; }
+.phone .stat strong#phase-name { font-size: 16px !important; }
+#lobby-board:empty { display: none; }

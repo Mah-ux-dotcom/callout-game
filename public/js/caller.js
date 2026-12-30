@@ -1,12 +1,13 @@
 // @ts-check
 // The Caller's phone: the only screen that shows the target.
-import { $, drawGrid, feedback, resultCard } from "./ui.js";
+import { $, drawGrid, feedback, resultCard, phaseBanner } from "./ui.js";
 
 const params = new URLSearchParams(location.search);
 let room = (params.get("room") || "").toUpperCase();
 let es = /** @type {EventSource | null} */ (null);
 let seen = {};
 let lastTarget = "";
+let shownPhase = -1;
 
 function show(id) {
   for (const s of ["join", "wait", "radar", "done"]) $(`#${s}`).classList.toggle("hide", s !== id);
@@ -28,6 +29,7 @@ function buzz() {
 
 function render(state) {
   $("#status").textContent = `Match ${state.room} · Caller`;
+  if (state.phase !== "playing") shownPhase = -1;
   if (state.phase === "lobby" || state.phase === "countdown") {
     show("wait");
     $("#wait-line").textContent = state.phase === "countdown" ? `Starting in ${state.countdown}…` : "Waiting for the Striker to press Start…";
@@ -38,6 +40,7 @@ function render(state) {
     $("#time").textContent = String(g.timeLeft);
     $("#phase-num").textContent = `Phase ${g.phase.index + 1}/5`;
     $("#phase-name").textContent = g.phase.name;
+    if (g.phase.index !== shownPhase) { shownPhase = g.phase.index; phaseBanner(g.phase.index, 5, g.phase.name, g.phase.index === 3 ? "A teammate appears in blue. Warn your Striker!" : g.phase.tip); }
     $("#score").textContent = g.score.toLocaleString("en");
     const big = $("#big");
     if (g.target) {

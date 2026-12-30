@@ -1,9 +1,9 @@
 // @ts-check
 // The big screen: the Striker's view. It never receives the target's position.
 import qrcode from "./vendor/qrcode.mjs";
-import { $, el, drawGrid, feedback, resultCard, enableSound, blip } from "./ui.js";
+import { $, el, drawGrid, feedback, resultCard, enableSound, blip, phaseBanner, tick } from "./ui.js";
 import { saveCard } from "./card.js";
-import { PHASES } from "./engine.js";
+import { PHASES, MAX_COMBO, ZONE_NAMES } from "./engine.js";
 
 const params = new URLSearchParams(location.search);
 const kiosk = params.has("kiosk");
@@ -12,6 +12,8 @@ let state = /** @type {any} */ ({});
 let seen = {};
 let resultsShownAt = 0;
 let kioskSent = false;
+let shownPhase = -1;
+let lastTick = -1;
 
 async function post(path, data) {
   const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
@@ -70,6 +72,10 @@ function render() {
     $("#phase-name").textContent = g.phase.name;
     $("#phase-tip").textContent = g.phase.tip;
     $("#combo").textContent = `x${g.combo}`;
+    $("#combo-bar").style.width = `${(g.combo / MAX_COMBO) * 100}%`;
+    $(".stat.time").classList.toggle("hurry", g.timeLeft <= 10);
+    if (g.timeLeft <= 5 && g.timeLeft !== lastTick && g.timeLeft > 0) { lastTick = g.timeLeft; tick(); }
+    if (g.phase.index !== shownPhase) { shownPhase = g.phase.index; phaseBanner(g.phase.index, PHASES.length, g.phase.name, g.phase.tip); if (g.phase.index > 0) blip("start"); }
     $("#score").textContent = g.score.toLocaleString("en");
     const grid = $("#grid");
     drawGrid(grid, { zones: g.zones, cols: g.phase.cols }, { onTap: strike });
@@ -87,6 +93,7 @@ function render() {
     }
   }
   if (state.phase !== "results") { resultsShownAt = 0; kioskSent = false; }
+  if (state.phase !== "playing") { shownPhase = -1; lastTick = -1; }
 }
 
 function strike(zone) {
@@ -109,6 +116,21 @@ document.addEventListener("keydown", e => {
 $("#start").addEventListener("click", () => { enableSound(); blip("start"); post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }); });
 $("#again").addEventListener("click", () => post("/api/lobby", { room }));
 $("#save-card").addEventListener("click", () => state.results && saveCard(state.results, state.team));
+
+// Lobby attract loop: shows how a round works, so people walking past get it at a glance.
+const DEMO = ZONE_NAMES.slice(0, 9);
+let demoStep = 0;
+function attract() {
+  const box = $("#attract");
+  if (!box || $("#lobby").classList.contains("hide")) return;
+  if (!box.children.length) box.replaceChildren(...DEMO.map(z => el("span", { text: z })));
+  const zone = DEMO[(demoStep * 4 + 2) % DEMO.length];
+  const phase = demoStep % 2;
+  for (const n of box.children) { n.classList.toggle("on", phase === 0 && n.textContent === zone); n.classList.toggle("hit", phase === 1 && n.textContent === zone); }
+  $("#attract-caption").textContent = phase === 0 ? `Caller's phone shows the enemy in ${zone}. Caller shouts: "${zone.toUpperCase()}!"` : `Striker hits ${zone}. +250, combo x2.`;
+  if (phase === 1) demoStep += 1; else demoStep += 1;
+}
+setInterval(attract, 1300);
 
 await ensureRoom();
 drawQr();

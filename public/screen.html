@@ -21,6 +21,10 @@
           <div class="role"><b>Caller</b><br>Scan the code. Your phone shows the radar. Shout where the enemy is.</div>
           <div class="role striker"><b>Striker</b><br>Stay at this screen. You can't see the enemy. Hit the zone your Caller shouts.</div>
         </div>
+        <div style="display:flex; gap:16px; align-items:center; margin:6px 0 14px">
+          <div class="attract" id="attract" aria-hidden="true"></div>
+          <div class="caption" id="attract-caption" style="text-align:left; flex:1"></div>
+        </div>
         <p class="muted">90 seconds, 5 phases. The map grows, a teammate appears, and overtime pays double.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
           <input id="team" type="text" maxlength="18" placeholder="Duo name" aria-label="Duo name">
@@ -42,7 +46,7 @@
       <div class="hud">
         <div class="stat time"><small>Time</small><strong id="time">90</strong></div>
         <div class="stat phase"><small id="phase-num">Phase 1/5</small><strong id="phase-name">Warm-up</strong><div class="muted" id="phase-tip"></div></div>
-        <div class="stat"><small>Combo</small><strong id="combo">x0</strong></div>
+        <div class="stat"><small>Combo</small><strong id="combo">x0</strong><div class="combo-bar"><i id="combo-bar"></i></div></div>
         <div class="stat"><small>Score</small><strong id="score">0</strong></div>
       </div>
       <div id="grid" class="grid"></div>
