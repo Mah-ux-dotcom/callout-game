@@ -4,6 +4,13 @@
 
 It is an entry to the Cloud9 x JetBrains "Sky's the Limit" hackathon, Category 3: Event Mini Game.
 
+**Play it live:**
+
+- Big screen: https://callout-game.onrender.com/screen.html
+- Solo practice: https://callout-game.onrender.com/solo.html
+
+It's hosted on a free plan, so the first visit after a quiet spell can take about a minute to wake up.
+
 ## Why it fits a booth
 
 - **Quick to start:** it takes 10 seconds. The Caller scans a QR code on the big screen, with no app and no account.
