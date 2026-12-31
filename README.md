@@ -67,6 +67,8 @@ test/                 engine and server tests
 
 ## How it was built: an AI-assisted workflow
 
+The full story, including who built what and where the AI got it wrong, is in **[AI_SHOWCASE.md](AI_SHOWCASE.md)**. Junie follows the project rules in [`.junie/guidelines.md`](.junie/guidelines.md).
+
 Callout was made by one developer, Alhaji Mahmoud Fawaz, directing AI tools and checking their work. He was honest about which tool did what:
 
 - **Planning and the core build:** an AI assistant (Claude) helped with the idea research, the game design, the engine, the server and the tests. Before building, the research looked at past winners so the game would be different from them. The first idea, a reaction game, was dropped because last year's winner had one.
