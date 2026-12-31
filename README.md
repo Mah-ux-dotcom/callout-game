@@ -65,6 +65,19 @@ public/               big screen, caller phone, solo practice, result card
 test/                 engine and server tests
 ```
 
+## How it was built: an AI-assisted workflow
+
+Callout was made by one developer, Alhaji Mahmoud Fawaz, directing AI tools and checking their work. He was honest about which tool did what:
+
+- **Planning and the core build:** an AI assistant (Claude) helped with the idea research, the game design, the engine, the server and the tests. Before building, the research looked at past winners so the game would be different from them. The first idea, a reaction game, was dropped because last year's winner had one.
+- **JetBrains WebStorm with Junie:** the project is opened and maintained in **WebStorm**, which is where `.idea/` comes from. The big screen's **Sound: On/Off** button was given to **Junie**, JetBrains' coding agent, as a single task: add the toggle, remember the choice safely in `localStorage`, make every sound respect it, keep the code style, and run the tests. Junie changed `public/screen.html`, `public/js/screen.js` and `public/js/ui.js`, and the change was committed and pushed from WebStorm (commit `609ee86`).
+- **Checked, not trusted:** every AI change goes through the same checks. That means `npm test` (13 tests, including the rule that the big screen never receives the enemy's position) and a scripted browser run of two players. For Junie's change, the check confirmed that sound off means zero sounds, sound on means sounds again, and the choice survives a reload.
+- **Audits after each milestone** caught real problems that were then fixed:
+  - Ranks were tuned for bots, not people.
+  - A score popup covered the Caller's zone name.
+  - The phone screen dimmed mid-match.
+  - "Today's" leaderboard was really all-time.
+
 ## Credits
 
 - The QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, under the MIT licence (`public/js/vendor/qrcode.LICENSE`).
