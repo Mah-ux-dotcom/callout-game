@@ -103,11 +103,21 @@ export function resultCard(box, r, team, board = []) {
 
 // ---- sound: short synthesized blips (no audio files), switched on by a click ----
 let audio = null;
+const SOUND_KEY = "callout-sound-enabled";
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(SOUND_KEY) !== "false"; } catch {}
+
+export function isSoundEnabled() { return soundEnabled; }
+export function setSoundEnabled(enabled) {
+  soundEnabled = enabled;
+  try { localStorage.setItem(SOUND_KEY, String(enabled)); } catch {}
+}
+
 export function enableSound() {
   try { audio = audio || new AudioContext(); audio.resume?.(); } catch { audio = null; }
 }
 export function blip(kind) {
-  if (!audio) return;
+  if (!soundEnabled || !audio) return;
   const tones = { hit: [880, 1320, 0.09], miss: [220, 160, 0.16], friendly: [330, 200, 0.22], expired: [440, 300, 0.12], start: [660, 990, 0.18] };
   const [f1, f2, len] = tones[kind] || tones.hit;
   const t = audio.currentTime;

@@ -1,7 +1,7 @@
 // @ts-check
 // The big screen: the Striker's view. It never receives the target's position.
 import qrcode from "./vendor/qrcode.mjs";
-import { $, el, drawGrid, feedback, resultCard, enableSound, blip, phaseBanner, tick } from "./ui.js";
+import { $, el, drawGrid, feedback, resultCard, enableSound, isSoundEnabled, setSoundEnabled, blip, phaseBanner, tick } from "./ui.js";
 import { saveCard } from "./card.js";
 import { PHASES, MAX_COMBO, ZONE_NAMES } from "./engine.js";
 
@@ -116,6 +116,19 @@ document.addEventListener("keydown", e => {
 $("#start").addEventListener("click", () => { enableSound(); blip("start"); post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }); });
 $("#again").addEventListener("click", () => post("/api/lobby", { room }));
 $("#save-card").addEventListener("click", () => state.results && saveCard(state.results, state.team));
+const soundToggle = /** @type {HTMLButtonElement} */ ($("#sound-toggle"));
+function renderSoundToggle() {
+  const enabled = isSoundEnabled();
+  soundToggle.textContent = `Sound: ${enabled ? "On" : "Off"}`;
+  soundToggle.setAttribute("aria-pressed", String(enabled));
+}
+renderSoundToggle();
+soundToggle.addEventListener("click", () => {
+  const enabled = !isSoundEnabled();
+  setSoundEnabled(enabled);
+  if (enabled) enableSound();
+  renderSoundToggle();
+});
 
 // Lobby attract loop: shows how a round works, so people walking past get it at a glance.
 const DEMO = ZONE_NAMES.slice(0, 9);
