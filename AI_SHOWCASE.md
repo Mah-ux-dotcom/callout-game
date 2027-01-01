@@ -33,6 +33,7 @@ These went into every request and are now in [`.junie/guidelines.md`](.junie/gui
 | Server with live updates (server-sent events) | Claude | Tests, plus a live run with 6 hits in a row over the internet |
 | Caller's phone radar, big screen, solo practice, kiosk mode | Claude | Scripted browser runs with two simulated players |
 | **Sound On/Off switch on the big screen** | **Junie in WebStorm** | Browser check: off means zero sounds, on means sounds again, and the choice survives a reload |
+| **Big-screen high-contrast mode toggle** | **Junie in WebStorm** | `npm test` and review of saved setting and screen-only palette |
 | **Big-screen keyboard strikes: keys 1–9 map across the top-left 3×3** | **Junie in WebStorm** | `npm test` and review of the mapping across grid widths |
 | **Big-screen lobby: three-step How to play card** | **Junie in WebStorm** | `npm test` and review of large-type responsive layout |
 | Project setup, review, commits and pushes | Developer, in WebStorm | — |

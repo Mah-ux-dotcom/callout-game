@@ -132,6 +132,21 @@ soundToggle.addEventListener("click", () => {
   if (enabled) enableSound();
   renderSoundToggle();
 });
+const CONTRAST_KEY = "callout-high-contrast";
+let highContrastEnabled = false;
+try { highContrastEnabled = localStorage.getItem(CONTRAST_KEY) === "true"; } catch {}
+const contrastToggle = /** @type {HTMLButtonElement} */ ($("#contrast-toggle"));
+function renderContrastToggle() {
+  document.body.classList.toggle("high-contrast", highContrastEnabled);
+  contrastToggle.textContent = `High contrast: ${highContrastEnabled ? "On" : "Off"}`;
+  contrastToggle.setAttribute("aria-pressed", String(highContrastEnabled));
+}
+renderContrastToggle();
+contrastToggle.addEventListener("click", () => {
+  highContrastEnabled = !highContrastEnabled;
+  try { localStorage.setItem(CONTRAST_KEY, String(highContrastEnabled)); } catch {}
+  renderContrastToggle();
+});
 
 // Lobby attract loop: shows how a round works, so people walking past get it at a glance.
 const DEMO = ZONE_NAMES.slice(0, 9);

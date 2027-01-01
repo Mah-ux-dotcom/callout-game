@@ -162,3 +162,12 @@ body.caller-page .toast { top: auto; bottom: 14%; font-size: 30px; }
 .phone .zone.target { background: var(--enemy); border-color: #fff; color: #fff; }
 .phone .stat strong#phase-name { font-size: 16px !important; }
 #lobby-board:empty { display: none; }
+
+/* A focused palette makes every big-screen label and zone easier to distinguish. */
+body.screen-page.high-contrast { --arena: #000; --panel: #101010; --panel-2: #1c1c1c; --line: #fff; --text: #fff; --muted: #e6e6e6; --comms: #00e5ff; --gold: #ffeb00; --enemy: #ff3b4d; --ok: #00ff88; color: var(--text); background: #000; }
+body.screen-page.high-contrast .card { background: #111; }
+body.screen-page.high-contrast .zone.target, body.screen-page.high-contrast .zone.flash-miss { background: #7a0010; }
+body.screen-page.high-contrast .zone.friendly { background: #003b55; }
+body.screen-page.high-contrast .zone.flash-hit { background: #005b36; }
+body.screen-page.high-contrast .banner div { background: #000; }
+body.screen-page.high-contrast .kv div { background: #1c1c1c; }
