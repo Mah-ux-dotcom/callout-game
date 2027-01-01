@@ -34,6 +34,7 @@ These went into every request and are now in [`.junie/guidelines.md`](.junie/gui
 | Caller's phone radar, big screen, solo practice, kiosk mode | Claude | Scripted browser runs with two simulated players |
 | **Sound On/Off switch on the big screen** | **Junie in WebStorm** | Browser check: off means zero sounds, on means sounds again, and the choice survives a reload |
 | **Big-screen keyboard strikes: keys 1–9 map across the top-left 3×3** | **Junie in WebStorm** | `npm test` and review of the mapping across grid widths |
+| **Big-screen lobby: three-step How to play card** | **Junie in WebStorm** | `npm test` and review of large-type responsive layout |
 | Project setup, review, commits and pushes | Developer, in WebStorm | — |
 
 The Junie task was given as one clear brief: add the toggle, remember the choice safely in `localStorage`, make every sound respect it, keep the code style, and run the tests. Junie changed three files (`public/screen.html`, `public/js/screen.js`, `public/js/ui.js`). The change was reviewed and pushed from WebStorm as commit `609ee86`.

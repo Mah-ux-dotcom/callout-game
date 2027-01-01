@@ -64,6 +64,11 @@ button.zone:active { transform: scale(.97); }
 .role { background: var(--panel-2); border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
 .role b { color: var(--gold); }
 .role.striker b { color: var(--comms); }
+.how-to { margin: 16px 0; border-color: var(--gold); }
+.how-to h2 { font-size: clamp(26px, 2.6vw, 32px); margin-bottom: 12px; }
+.how-to-steps { display: grid; grid-template-columns: 1fr; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.how-to-steps li { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; font-size: clamp(26px, 2.5vw, 32px); font-weight: 800; line-height: 1.15; }
+.how-to-number { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #1d1300; font-size: 28px; }
 .countdown { font-size: 160px; font-weight: 900; text-align: center; color: var(--gold); }
 
 /* Results */
