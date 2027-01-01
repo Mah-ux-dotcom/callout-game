@@ -35,6 +35,7 @@ h2 { margin: 0 0 10px; }
 /* Grid of zones */
 .grid { display: grid; gap: 10px; width: 100%; }
 .zone { position: relative; background: var(--panel-2); border: 2px solid var(--line); border-radius: 14px; color: var(--text); font-weight: 800; display: grid; place-items: center; aspect-ratio: 1.6; font-size: clamp(16px, 2.6vw, 34px); user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .06s, background .15s, border-color .15s; }
+.zone-key { position: absolute; top: 6px; left: 8px; min-width: 1.6em; height: 1.6em; padding: 0 4px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 6px; background: rgba(0,0,0,.32); color: var(--gold); font-size: clamp(12px, 1vw, 18px); font-weight: 900; line-height: 1; }
 button.zone:active { transform: scale(.97); }
 .zone.target { background: rgba(255,77,94,.22); border-color: var(--enemy); color: #fff; animation: pulse .7s infinite alternate; }
 .zone.friendly { background: rgba(58,167,255,.18); border-color: var(--comms); }
@@ -171,3 +172,52 @@ body.screen-page.high-contrast .zone.friendly { background: #003b55; }
 body.screen-page.high-contrast .zone.flash-hit { background: #005b36; }
 body.screen-page.high-contrast .banner div { background: #000; }
 body.screen-page.high-contrast .kv div { background: #1c1c1c; }
+
+/* Give the big-screen lobby three clear columns at booth resolution. */
+.screen-page .lobby { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(280px, .78fr); gap: 20px; }
+.lobby-instructions, .lobby-details, .lobby-join { min-width: 0; }
+.lobby-join { display: grid; justify-items: center; align-content: center; gap: 10px; }
+.lobby-join .qr { width: min(320px, 100%); }
+.lobby-attract-row { display: flex; gap: 14px; align-items: center; margin: 6px 0 12px; }
+.lobby-attract-row .attract { width: min(240px, 46%); flex: 0 0 min(240px, 46%); }
+.lobby-attract-row .caption { flex: 1; text-align: left; }
+.lobby-start-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.screen-page #lobby-board { margin-top: 12px; padding: 12px 16px; }
+.screen-page .role small { display: inline-block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+@media (min-width: 861px) and (max-width: 1199px) {
+  .screen-page .lobby { grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); }
+  .screen-page .lobby-instructions, .screen-page .lobby-details { grid-column: 1; }
+  .screen-page .lobby-instructions { grid-row: 1; }
+  .screen-page .lobby-details { grid-row: 2; }
+  .screen-page .lobby-join { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+@media (max-width: 860px) {
+  .screen-page .lobby { grid-template-columns: 1fr; }
+  .screen-page .lobby-instructions, .screen-page .lobby-details, .screen-page .lobby-join { grid-column: 1; grid-row: auto; }
+}
+
+@media (min-width: 1200px) and (min-height: 900px) {
+  .screen-page .wrap { max-width: 1920px; height: 100vh; min-height: 0; display: flex; flex-direction: column; padding: 18px 32px; }
+  .screen-page .wrap > .hud { flex: 0 0 auto; margin-bottom: 12px; }
+  .screen-page #lobby { flex: 1; min-height: 0; }
+  .screen-page h1 { font-size: clamp(36px, 2.4vw, 46px); }
+  .screen-page .roles { gap: 10px; margin: 12px 0; }
+  .screen-page .role { padding: 12px; }
+  .screen-page .how-to { margin: 12px 0; padding: 16px; }
+  .screen-page .how-to h2 { font-size: 28px; margin-bottom: 8px; }
+  .screen-page .how-to-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .screen-page .how-to-steps li { min-height: 104px; padding: 8px; flex-direction: column; align-items: flex-start; gap: 6px; font-size: clamp(18px, 1.25vw, 24px); }
+  .screen-page .how-to-number { flex-basis: 34px; width: 34px; height: 34px; font-size: 22px; }
+  .screen-page .lobby-details > p { margin: 8px 0; }
+  .screen-page .lobby-attract-row { margin: 0 0 10px; }
+  .screen-page .lobby-attract-row .attract { width: min(220px, 42%); flex-basis: min(220px, 42%); }
+  .screen-page #lobby-board { margin-top: 8px; padding: 8px 12px; }
+  .screen-page #lobby-board h2 { margin-bottom: 4px; font-size: 18px; }
+  .screen-page #lobby-board ol.board li { padding: 3px 0; }
+  .screen-page #caller-line { margin: 8px 0 0; }
+  .screen-page .lobby-join { gap: 8px; }
+  .screen-page .lobby-join .qr { width: min(320px, 100%); padding: 12px; }
+  .screen-page .lobby-join .code { font-size: 48px; }
+}

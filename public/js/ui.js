@@ -19,17 +19,21 @@ export function el(tag, attrs = {}, ...kids) {
  * Draw the zone grid. Rebuilds only when the layout changes, so taps stay responsive.
  * @param {HTMLElement} box
  * @param {{zones: string[], cols: number}} layout
- * @param {{onTap?: (zone: string) => void, target?: string | null, friendly?: string | null}} opts
+ * @param {{onTap?: (zone: string) => void, target?: string | null, friendly?: string | null, keyboardKeys?: string[]}} opts
  */
 export function drawGrid(box, layout, opts = {}) {
-  const key = `${layout.cols}:${layout.zones.join(",")}:${opts.onTap ? "tap" : "view"}`;
+  const key = `${layout.cols}:${layout.zones.join(",")}:${opts.onTap ? "tap" : "view"}:${opts.keyboardKeys?.join(",") || ""}`;
   if (box.dataset.key !== key) {
     box.dataset.key = key;
     box.className = "grid";
     box.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
-    box.replaceChildren(...layout.zones.map(z => opts.onTap
-      ? el("button", { class: "zone", "data-zone": z, type: "button", onpointerdown: (/** @type {Event} */ e) => { e.preventDefault(); opts.onTap?.(z); } }, z)
-      : el("div", { class: "zone", "data-zone": z }, z)));
+    box.replaceChildren(...layout.zones.map((z, i) => {
+      const keyLabel = opts.keyboardKeys?.[i];
+      const label = keyLabel ? el("span", { class: "zone-key", "aria-hidden": "true", text: keyLabel }) : null;
+      return opts.onTap
+        ? el("button", { class: "zone", "data-zone": z, type: "button", onpointerdown: (/** @type {Event} */ e) => { e.preventDefault(); opts.onTap?.(z); } }, z, label)
+        : el("div", { class: "zone", "data-zone": z }, z, label);
+    }));
   }
   for (const node of box.children) {
     const z = /** @type {HTMLElement} */ (node).dataset.zone;

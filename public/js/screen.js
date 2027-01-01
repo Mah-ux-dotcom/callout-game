@@ -3,6 +3,7 @@
 import qrcode from "./vendor/qrcode.mjs";
 import { $, el, drawGrid, feedback, resultCard, enableSound, isSoundEnabled, setSoundEnabled, blip, phaseBanner, tick } from "./ui.js";
 import { saveCard } from "./card.js";
+import { keyboardKeysForGrid } from "./keyboard.js";
 import { PHASES, MAX_COMBO, ZONE_NAMES } from "./engine.js";
 
 const params = new URLSearchParams(location.search);
@@ -78,7 +79,7 @@ function render() {
     if (g.phase.index !== shownPhase) { shownPhase = g.phase.index; phaseBanner(g.phase.index, PHASES.length, g.phase.name, g.phase.tip); if (g.phase.index > 0) blip("start"); }
     $("#score").textContent = g.score.toLocaleString("en");
     const grid = $("#grid");
-    drawGrid(grid, { zones: g.zones, cols: g.phase.cols }, { onTap: strike });
+    drawGrid(grid, { zones: g.zones, cols: g.phase.cols }, { onTap: strike, keyboardKeys: keyboardKeysForGrid(g.phase.cols, g.phase.rows) });
     seen = feedback(grid, g.last, seen);
   } else if (state.phase === "results" && state.results) {
     show("over");
@@ -106,12 +107,12 @@ function connect() {
   es.onerror = () => { $("#room-line").textContent = `Match ${room} · reconnecting…`; };
 }
 
-// Number keys make the visible top-left 3×3 easy to hit from a booth keyboard.
+// Let each corner label activate its zone without stealing keystrokes from the team-name field.
 document.addEventListener("keydown", e => {
-  if (state.phase !== "playing" || !state.game || e.repeat || e.target instanceof HTMLInputElement) return;
-  if (!/^[1-9]$/.test(e.key)) return;
-  const cell = Number(e.key) - 1;
-  const index = Math.floor(cell / 3) * state.game.phase.cols + cell % 3;
+  if (state.phase !== "playing" || !state.game || e.repeat || e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toUpperCase();
+  if (!/^[1-9QWERTYU]$/.test(key)) return;
+  const index = keyboardKeysForGrid(state.game.phase.cols, state.game.phase.rows).indexOf(key);
   const zone = state.game.zones[index];
   if (zone) strike(zone);
 });

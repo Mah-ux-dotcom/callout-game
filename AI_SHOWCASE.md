@@ -35,6 +35,7 @@ These went into every request and are now in [`.junie/guidelines.md`](.junie/gui
 | **Sound On/Off switch on the big screen** | **Junie in WebStorm** | Browser check: off means zero sounds, on means sounds again, and the choice survives a reload |
 | **Big-screen high-contrast mode toggle** | **Junie in WebStorm** | `npm test` and review of saved setting and screen-only palette |
 | **Big-screen keyboard strikes: keys 1–9 map across the top-left 3×3** | **Junie in WebStorm** | `npm test` and review of the mapping across grid widths |
+| **Big-screen keyboard access to every zone with corner key labels** | **Junie in WebStorm** | `npm test` covers 3×3, 4×3, and 4×4 key mappings |
 | **Big-screen lobby: three-step How to play card** | **Junie in WebStorm** | `npm test` and review of large-type responsive layout |
 | Project setup, review, commits and pushes | Developer, in WebStorm | — |
 
