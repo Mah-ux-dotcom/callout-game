@@ -6,7 +6,7 @@ import http from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createMatch } from "../public/js/engine.js";
 
 const ROOT = fileURLToPath(new URL("../public/", import.meta.url));
@@ -208,7 +208,7 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { board = JSON.parse(await readFile(join(DATA, "leaderboard.json"), "utf8")); } catch { board = []; }
   server.listen(PORT, () => console.log(`Callout running on http://localhost:${PORT}`));
 }
