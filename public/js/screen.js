@@ -106,11 +106,14 @@ function connect() {
   es.onerror = () => { $("#room-line").textContent = `Match ${room} · reconnecting…`; };
 }
 
-// Keyboard: number keys 1-9 and letters for the grid, for a big screen with a keyboard.
+// Number keys make the visible top-left 3×3 easy to hit from a booth keyboard.
 document.addEventListener("keydown", e => {
-  if (state.phase !== "playing" || !state.game || e.target instanceof HTMLInputElement) return;
-  const i = "1234567890qwerty".indexOf(e.key.toLowerCase());
-  if (i >= 0 && i < state.game.zones.length) strike(state.game.zones[i]);
+  if (state.phase !== "playing" || !state.game || e.repeat || e.target instanceof HTMLInputElement) return;
+  if (!/^[1-9]$/.test(e.key)) return;
+  const cell = Number(e.key) - 1;
+  const index = Math.floor(cell / 3) * state.game.phase.cols + cell % 3;
+  const zone = state.game.zones[index];
+  if (zone) strike(zone);
 });
 
 $("#start").addEventListener("click", () => { enableSound(); blip("start"); post("/api/start", { room, team: /** @type {HTMLInputElement} */ ($("#team")).value }); });
